@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cherry Meet 🌸 — Meeting</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/room.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+</head>
+<body class="room-page">
+
+  <!-- Subtle Petal BG -->
+  <div class="room-bg-petals" id="room-petals"></div>
+
+  <!-- TOP BAR -->
+  <header class="room-header glass-header">
+    <div class="logo-sm">🌸 Cherry Meet</div>
+    <div class="meeting-info">
+      <span class="meeting-id-label">Meeting ID:</span>
+      <span class="meeting-id-val" id="display-room-id"></span>
+      <button class="copy-btn" onclick="copyRoomId()" title="Copy link">📋</button>
+    </div>
+    <div class="header-right">
+      <span class="live-dot"></span>
+      <span class="live-label">Live</span>
+      <span class="participant-count" id="participant-count">1</span>
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT -->
+  <div class="room-layout">
+
+    <!-- VIDEO GRID -->
+    <div class="video-section" id="video-section">
+      <div class="video-grid" id="video-grid">
+        <!-- Local video tile -->
+        <div class="video-tile local-tile" id="local-tile">
+          <video id="local-video" autoplay muted playsinline></video>
+          <div class="tile-overlay">
+            <span class="tile-name" id="local-name">You</span>
+            <div class="tile-badges">
+              <span class="badge" id="local-audio-badge">🎤</span>
+            </div>
+          </div>
+          <div class="tile-bloom"></div>
+        </div>
+      </div>
+
+      <!-- Screen Share Overlay -->
+      <div class="screen-share-overlay" id="screen-share-overlay" style="display:none;">
+        <div class="screen-share-container">
+          <video id="screen-share-video" autoplay muted playsinline></video>
+          <div class="screen-badge">🖥️ Screen Share</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDE PANEL -->
+    <div class="side-panel" id="side-panel">
+
+      <!-- Panel Tabs -->
+      <div class="panel-tabs">
+        <button class="panel-tab active" onclick="switchPanel('chat')" id="tab-chat">💬 Chat</button>
+        <button class="panel-tab" onclick="switchPanel('files')" id="tab-files">📁 Files</button>
+        <button class="panel-tab" onclick="switchPanel('whiteboard')" id="tab-wb">🎨 Board</button>
+        <button class="panel-tab" onclick="switchPanel('people')" id="tab-people">👥 People</button>
+      </div>
+
+      <!-- CHAT PANEL -->
+      <div class="panel-content active" id="panel-chat">
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-input-row">
+          <input type="text" id="chat-input" placeholder="Message everyone..." onkeydown="chatKeyDown(event)" />
+          <button class="send-btn" onclick="sendMessage()">🌸</button>
+        </div>
+      </div>
+
+      <!-- FILES PANEL -->
+      <div class="panel-content" id="panel-files">
+        <div class="upload-area" id="upload-area">
+          <div class="upload-icon">📤</div>
+          <p>Drop files here or</p>
+          <label class="btn-upload">
+            Browse Files
+            <input type="file" id="file-input" onchange="handleFileUpload(event)" multiple style="display:none;" />
+          </label>
+          <p class="upload-limit">Max 50MB per file</p>
+        </div>
+        <div class="shared-files" id="shared-files">
+          <h4>Shared Files</h4>
+          <div id="files-list"></div>
+        </div>
+      </div>
+
+      <!-- WHITEBOARD PANEL -->
+      <div class="panel-content" id="panel-whiteboard">
+        <div class="wb-toolbar">
+          <button class="wb-tool active" id="tool-pen" onclick="setTool('pen')" title="Pen">✏️</button>
+          <button class="wb-tool" id="tool-eraser" onclick="setTool('eraser')" title="Eraser">🧹</button>
+          <input type="color" id="wb-color" value="#D4476B" title="Color" onchange="setColor(this.value)" />
+          <input type="range" id="wb-size" min="2" max="30" value="4" title="Size" oninput="setBrushSize(this.value)" />
+          <button class="wb-tool" onclick="clearWhiteboard()" title="Clear">🗑️</button>
+          <button class="wb-tool" onclick="downloadWhiteboard()" title="Download">💾</button>
+        </div>
+        <canvas id="whiteboard" class="whiteboard-canvas"></canvas>
+      </div>
+
+      <!-- PEOPLE PANEL -->
+      <div class="panel-content" id="panel-people">
+        <h4>In this meeting</h4>
+        <div id="people-list"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CONTROLS BAR -->
+  <div class="controls-bar glass-card">
+    <div class="controls-left">
+      <span class="call-timer" id="call-timer">00:00</span>
+    </div>
+    <div class="controls-center">
+      <button class="ctrl-btn" id="btn-mic" onclick="toggleMic()" title="Toggle Mic">
+        <span class="ctrl-icon">🎤</span>
+        <span class="ctrl-label">Mute</span>
+      </button>
+      <button class="ctrl-btn" id="btn-cam" onclick="toggleCamera()" title="Toggle Camera">
+        <span class="ctrl-icon">📹</span>
+        <span class="ctrl-label">Stop Video</span>
+      </button>
+      <button class="ctrl-btn" id="btn-screen" onclick="toggleScreenShare()" title="Screen Share">
+        <span class="ctrl-icon">🖥️</span>
+        <span class="ctrl-label">Share Screen</span>
+      </button>
+      <button class="ctrl-btn" id="btn-wb" onclick="switchPanel('whiteboard')" title="Whiteboard">
+        <span class="ctrl-icon">🎨</span>
+        <span class="ctrl-label">Whiteboard</span>
+      </button>
+      <button class="ctrl-btn end-btn" id="btn-end" onclick="endCall()" title="End Call">
+        <span class="ctrl-icon">📵</span>
+        <span class="ctrl-label">End</span>
+      </button>
+    </div>
+    <div class="controls-right">
+      <button class="ctrl-btn-sm" onclick="toggleSidePanel()" title="Toggle Panel">⊞</button>
+    </div>
+  </div>
+
+  <!-- Name Entry Modal -->
+  <div class="modal-overlay" id="name-modal">
+    <div class="modal-card glass-card">
+      <div class="modal-bloom">🌸</div>
+      <h2>Ready to join?</h2>
+      <p>Enter your name to join this meeting</p>
+      <div class="input-group">
+        <input type="text" id="modal-name" placeholder="Your name" maxlength="30" />
+      </div>
+      <div class="modal-preview">
+        <video id="preview-video" autoplay muted playsinline></video>
+      </div>
+      <button class="btn-primary" onclick="joinWithName()">
+        Join Meeting 🌸
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/room.js"></script>
+</body>
+</html>
